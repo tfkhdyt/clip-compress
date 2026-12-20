@@ -1,6 +1,6 @@
 # Clip Compress
 
-An Android app that compresses local video and audio files into upload-ready files for social media. It is the Android version of `resolve_export.sh`.
+An Android app that compresses local video and audio files into upload-ready files for social media.
 
 ## What it does
 
