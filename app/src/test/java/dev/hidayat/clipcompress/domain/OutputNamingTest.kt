@@ -9,14 +9,10 @@ import org.junit.Test
 class OutputNamingTest {
 
     @Test
-    fun videoUsesMp4AndAudioUsesM4a() {
+    fun videoUsesMp4() {
         val video = resolveOutputName("clip.mov", MediaKind.VIDEO, false, emptySet())
         assertEquals("clip.mp4", video.fileName)
         assertFalse(video.skippedExisting)
-
-        val audio = resolveOutputName("song.flac", MediaKind.AUDIO, false, emptySet())
-        assertEquals("song.m4a", audio.fileName)
-        assertFalse(audio.skippedExisting)
     }
 
     @Test

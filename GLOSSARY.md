@@ -1,6 +1,6 @@
 # Clip Compress
 
-An Android app that compresses local video and audio files into upload-ready files for social media.
+An Android app that compresses local video files into upload-ready files for social media.
 
 ## Language
 
@@ -17,7 +17,7 @@ The set of input files the user reviews and processes together with one group of
 _Avoid_: Job, job list
 
 **Output file**:
-A converted file produced from one input file. A video input produces an MP4; an audio-only input produces an M4A.
+A converted file produced from one input file. A video input produces an MP4.
 _Avoid_: Export, result, destination file
 
 **Delivery folder**:

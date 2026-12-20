@@ -1,7 +1,6 @@
 package dev.hidayat.clipcompress.ui
 
 import dev.hidayat.clipcompress.domain.EncoderDecision
-import dev.hidayat.clipcompress.domain.buildAudioCommand
 import dev.hidayat.clipcompress.domain.buildVideoCommand
 import dev.hidayat.clipcompress.domain.outputExtension
 import dev.hidayat.clipcompress.domain.resolveEncoderDecision
@@ -29,14 +28,6 @@ fun buildEntryPreview(
         return EntryPreview(error = entry.error)
     }
     val extension = outputExtension(entry.info.kind) ?: return EntryPreview(error = "Unsupported media.")
-
-    if (entry.info.kind == MediaKind.AUDIO) {
-        val built = buildAudioCommand("<input>", "<output.$extension>")
-        return EntryPreview(
-            command = built.displayString(),
-            details = "Audio to AAC 320 kb/s, 48 kHz, stereo, M4A"
-        )
-    }
 
     if (entry.info.kind != MediaKind.VIDEO) {
         return EntryPreview(error = "Unrecognised media.")

@@ -1,11 +1,10 @@
 # Clip Compress
 
-An Android app that compresses local video and audio files into upload-ready files for social media.
+An Android app that compresses local video files into upload-ready files for social media.
 
 ## What it does
 
 - Video inputs become H.264 MP4 files with 8-bit `yuv420p`, AAC 320 kb/s, 48 kHz stereo, and faststart.
-- Audio-only inputs become AAC M4A files with 320 kb/s, 48 kHz stereo.
 - Local files are selected with Android's system pickers. The app uses no network and requests no broad storage permission.
 - Share files from a file manager or other app to Clip Compress. The app skips the review step and starts processing directly with the current settings. On Android 10 or newer, the output goes to `Download/Clip Compress`.
 - Pick multiple files, or pick a folder. A folder scan reads direct children only and ignores subfolders.

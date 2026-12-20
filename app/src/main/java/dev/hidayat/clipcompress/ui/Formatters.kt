@@ -67,7 +67,6 @@ fun mediaSummary(info: MediaInfo): String {
             }
             formatFps(info.fps)?.let { parts += it }
         }
-        MediaKind.AUDIO -> parts += "Audio"
         MediaKind.UNKNOWN -> return "Unrecognised media"
     }
     formatDuration(info.durationMs)?.let { parts += it }

@@ -66,7 +66,7 @@ fun EmptyScreen(
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                text = "Compress local videos and audio for social upload. Everything stays on this device.",
+                text = "Compress local videos for social upload. Everything stays on this device.",
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
@@ -91,7 +91,7 @@ fun EmptyScreen(
             }
             Spacer(Modifier.height(8.dp))
             Text(
-                text = "Pick one or more local media files.",
+                text = "Pick one or more local video files.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.fillMaxWidth(),
@@ -129,7 +129,7 @@ fun EmptyScreen(
 
             Spacer(Modifier.height(32.dp))
             Text(
-                text = "Embedded FFmpeg (GPL v3). Video to H.264 MP4. Audio to AAC M4A.",
+                text = "Embedded FFmpeg (GPL v3). Video to H.264 MP4.",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center

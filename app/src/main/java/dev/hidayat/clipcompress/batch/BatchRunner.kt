@@ -11,7 +11,6 @@ import com.arthenica.ffmpegkit.Statistics
 import dev.hidayat.clipcompress.data.EncoderCapabilities
 import dev.hidayat.clipcompress.data.SafRepository
 import dev.hidayat.clipcompress.domain.EncoderDecision
-import dev.hidayat.clipcompress.domain.buildAudioCommand
 import dev.hidayat.clipcompress.domain.buildVideoCommand
 import dev.hidayat.clipcompress.domain.outputExtension
 import dev.hidayat.clipcompress.domain.outputMimeType
@@ -280,14 +279,6 @@ object BatchRunner {
                     ensureCacheSpace(context, estimateVideoSize(built.bitratePlan, item.info.durationMs))
                 }
 
-                MediaKind.AUDIO -> {
-                    built = buildAudioCommand(
-                        inputUrl = inputUrl,
-                        outputUrl = workingFile.absolutePath
-                    )
-                    ensureCacheSpace(context, estimateAudioSize(item.info.durationMs))
-                }
-
                 MediaKind.UNKNOWN -> return
             }
 
@@ -415,12 +406,6 @@ object BatchRunner {
         if (plan == null || durationMs == null || durationMs <= 0L) return null
         val bitsPerSecond = (plan.averageMbps + 0.32) * 1_000_000.0
         val bytes = bitsPerSecond / 8.0 * (durationMs / 1000.0)
-        return (bytes * 1.15).toLong().coerceAtLeast(1L)
-    }
-
-    private fun estimateAudioSize(durationMs: Long?): Long? {
-        if (durationMs == null || durationMs <= 0L) return null
-        val bytes = 320_000.0 / 8.0 * (durationMs / 1000.0)
         return (bytes * 1.15).toLong().coerceAtLeast(1L)
     }
 

@@ -4,7 +4,6 @@ import android.net.Uri
 
 enum class MediaKind {
     VIDEO,
-    AUDIO,
     UNKNOWN
 }
 

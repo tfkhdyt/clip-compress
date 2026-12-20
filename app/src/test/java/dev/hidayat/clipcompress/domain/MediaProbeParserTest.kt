@@ -55,7 +55,7 @@ class MediaProbeParserTest {
     }
 
     @Test
-    fun audioOnlyFileIsAudio() {
+    fun audioOnlyFileIsUnknown() {
         val json = """
             {
               "streams": [{"codec_type": "audio"}],
@@ -63,10 +63,9 @@ class MediaProbeParserTest {
             }
         """.trimIndent()
         val info = MediaProbeParser.parse(json)
-        assertEquals(MediaKind.AUDIO, info.kind)
+        assertEquals(MediaKind.UNKNOWN, info.kind)
         assertNull(info.width)
-        assertEquals(185200L, info.durationMs)
-        assertTrue(info.hasAudio)
+        assertFalse(info.hasAudio)
     }
 
     @Test
@@ -81,7 +80,7 @@ class MediaProbeParserTest {
             }
         """.trimIndent()
         val info = MediaProbeParser.parse(json)
-        assertEquals(MediaKind.AUDIO, info.kind)
+        assertEquals(MediaKind.UNKNOWN, info.kind)
     }
 
     @Test

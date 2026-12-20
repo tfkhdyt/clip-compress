@@ -63,19 +63,6 @@ object MediaProbeParser {
                 )
             }
 
-            if (hasAudio) {
-                val durationSeconds = format?.stringOrNull("duration")?.toDoubleOrNull()
-                val durationMs = durationSeconds
-                    ?.takeIf { it.isFinite() && it > 0.0 }
-                    ?.let { (it * 1000.0).roundToLong() }
-                return MediaInfo(
-                    kind = MediaKind.AUDIO,
-                    durationMs = durationMs,
-                    sizeBytes = sizeBytes,
-                    hasAudio = true
-                )
-            }
-
             MediaInfo(kind = MediaKind.UNKNOWN, sizeBytes = sizeBytes)
         } catch (_: Throwable) {
             MediaInfo(kind = MediaKind.UNKNOWN, sizeBytes = fallbackSizeBytes)

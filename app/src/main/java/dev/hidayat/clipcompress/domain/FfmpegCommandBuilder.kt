@@ -139,20 +139,6 @@ fun buildVideoCommand(
     )
 }
 
-fun buildAudioCommand(inputUrl: String, outputUrl: String): BuiltCommand {
-    val args = listOf(
-        "-hide_banner", "-loglevel", "error", "-stats", "-y",
-        "-i", inputUrl,
-        "-vn",
-        "-c:a", "aac",
-        "-b:a", "320k",
-        "-ar", "48000",
-        "-ac", "2",
-        outputUrl
-    )
-    return BuiltCommand(args = args)
-}
-
 fun scaleForSettings(info: MediaInfo, settings: BatchSettings): ScaleResult? {
     if (info.kind != MediaKind.VIDEO) return null
     val sourceWidth = info.width ?: return null

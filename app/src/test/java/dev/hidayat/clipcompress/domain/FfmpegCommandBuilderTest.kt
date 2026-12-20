@@ -166,16 +166,11 @@ class FfmpegCommandBuilderTest {
     }
 
     @Test
-    fun audioCommandConvertsToAacM4a() {
-        val built = buildAudioCommand("<in>", "<out>")
-        assertSequence(built.args, listOf("-vn"))
-        assertSequence(built.args, listOf("-c:a", "aac", "-b:a", "320k", "-ar", "48000", "-ac", "2"))
-        assertEquals("<out>", built.args.last())
-    }
-
-    @Test
     fun displayStringQuotesPlaceholders() {
-        val built = buildAudioCommand("<input>", "<output>")
+        val built = buildVideoCommand(
+            "<input>", "<output>", video1080p,
+            BatchSettings(), EncoderKind.LIBX264
+        )
         assertNotNull(built.displayString())
         assertTrue(built.displayString().startsWith("ffmpeg "))
         assertTrue(built.displayString().contains("'<input>'"))
