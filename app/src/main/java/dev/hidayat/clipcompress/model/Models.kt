@@ -59,7 +59,8 @@ data class InputFile(
     val uri: Uri,
     val displayName: String,
     val docId: String? = null,
-    val sizeBytes: Long? = null
+    val sizeBytes: Long? = null,
+    val localPath: String? = null
 )
 
 sealed class DestinationFolder {

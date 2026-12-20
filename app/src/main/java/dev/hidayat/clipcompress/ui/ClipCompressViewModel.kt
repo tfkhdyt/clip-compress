@@ -8,6 +8,7 @@ import dev.hidayat.clipcompress.batch.BatchItem
 import dev.hidayat.clipcompress.batch.BatchPlan
 import dev.hidayat.clipcompress.batch.BatchRunState
 import dev.hidayat.clipcompress.batch.BatchStateHolder
+import dev.hidayat.clipcompress.batch.RunPhase
 import dev.hidayat.clipcompress.data.EncoderCapabilities
 import dev.hidayat.clipcompress.data.MediaProbe
 import dev.hidayat.clipcompress.data.SafRepository
@@ -99,22 +100,51 @@ class ClipCompressViewModel(application: Application) : AndroidViewModel(applica
     }
 
     fun onFilesPicked(uris: List<Uri>) {
+        loadSelectedFiles(uris, startAfterProbe = false)
+    }
+
+    fun onSharedFiles(uris: List<Uri>): Boolean {
+        if (isBatchActive()) return false
+        loadSelectedFiles(uris, startAfterProbe = true)
+        return true
+    }
+
+    fun isBatchActive(): Boolean {
+        val phase = batchState.value.phase
+        return phase == RunPhase.RUNNING || phase == RunPhase.CANCELLING
+    }
+
+    private fun deleteReviewCacheFiles() {
+        _reviewState.value.entries.forEach { entry ->
+            SafRepository.deleteCachedInput(entry.input)
+        }
+    }
+
+    private fun loadSelectedFiles(uris: List<Uri>, startAfterProbe: Boolean) {
         if (uris.isEmpty()) return
         selectionJob?.cancel()
+        deleteReviewCacheFiles()
         selectionJob = viewModelScope.launch {
             val context = getApplication<Application>()
             _reviewState.update { it.copy(selecting = true, message = null, entries = emptyList()) }
 
             val inputs = withContext(Dispatchers.IO) {
                 uris.forEach { uri -> SafRepository.takeReadPermission(context, uri) }
-                uris.mapNotNull { uri -> SafRepository.describeInputUri(context, uri) }
+                val described = uris.mapNotNull { uri -> SafRepository.describeInputUri(context, uri) }
                     .filter { input -> isSupportedMediaName(input.displayName) }
                     .distinctBy { input -> input.uri.toString() }
+                if (startAfterProbe) {
+                    described.mapNotNull { input -> SafRepository.cacheSharedInput(context, input) }
+                } else {
+                    described
+                }
             }
             val dropped = uris.size - inputs.size
 
             val currentDestination = _reviewState.value.destination
-            val destination = if (currentDestination == null || currentDestination.isAutoDelivery) {
+            val destination = if (startAfterProbe) {
+                SafRepository.defaultDestination()
+            } else if (currentDestination == null || currentDestination.isAutoDelivery) {
                 SafRepository.defaultDestination()
             } else {
                 currentDestination
@@ -129,7 +159,7 @@ class ClipCompressViewModel(application: Application) : AndroidViewModel(applica
                     destinationExistingNames = emptySet(),
                     destinationChildDocIds = emptySet(),
                     message = if (dropped > 0) {
-                        "$dropped file(s) ignored because their format is not supported."
+                        "$dropped file(s) ignored because they are unreadable or their format is not supported."
                     } else if (inputs.isEmpty()) {
                         "No supported media files were selected."
                     } else {
@@ -145,11 +175,15 @@ class ClipCompressViewModel(application: Application) : AndroidViewModel(applica
 
             refreshDestinationSnapshotAndRecompute()
             probeEntries(entries)
+            if (startAfterProbe) {
+                startBatch()
+            }
         }
     }
 
     fun onFolderPicked(treeUri: Uri) {
         selectionJob?.cancel()
+        deleteReviewCacheFiles()
         selectionJob = viewModelScope.launch {
             val context = getApplication<Application>()
             _reviewState.update { it.copy(selecting = true, message = null, entries = emptyList()) }
@@ -306,9 +340,11 @@ class ClipCompressViewModel(application: Application) : AndroidViewModel(applica
     }
 
     fun removeEntry(uri: Uri) {
+        val removed = _reviewState.value.entries.filter { it.input.uri == uri }
         _reviewState.update { state ->
             state.copy(entries = state.entries.filterNot { it.input.uri == uri })
         }
+        removed.forEach { entry -> SafRepository.deleteCachedInput(entry.input) }
         recomputeOutputs()
     }
 
@@ -323,6 +359,12 @@ class ClipCompressViewModel(application: Application) : AndroidViewModel(applica
     }
 
     fun startBatch() {
+        if (isBatchActive()) {
+            _reviewState.update {
+                it.copy(message = "A batch is already running. Wait for it to finish.")
+            }
+            return
+        }
         val state = _reviewState.value
         val validation = validateSettings(state.settings)
         if (validation != null) {
@@ -388,6 +430,7 @@ class ClipCompressViewModel(application: Application) : AndroidViewModel(applica
 
     fun newBatch() {
         selectionJob?.cancel()
+        deleteReviewCacheFiles()
         BatchStateHolder.reset()
         _reviewState.update { state ->
             state.copy(

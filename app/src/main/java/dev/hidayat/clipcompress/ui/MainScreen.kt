@@ -95,14 +95,18 @@ fun ClipCompressRoot(viewModel: ClipCompressViewModel = viewModel()) {
         RunPhase.RUNNING, RunPhase.CANCELLING -> {
             BatchProgressScreen(
                 state = batchState,
-                onCancel = viewModel::cancelBatch
+                onCancel = viewModel::cancelBatch,
+                onOpen = { item -> openOutput(context, item) },
+                onShare = { item -> shareOutput(context, item) }
             )
         }
 
         RunPhase.FINISHED, RunPhase.CANCELLED -> {
             BatchSummaryScreen(
                 state = batchState,
-                onNewBatch = viewModel::newBatch
+                onNewBatch = viewModel::newBatch,
+                onOpen = { item -> openOutput(context, item) },
+                onShare = { item -> shareOutput(context, item) }
             )
         }
     }

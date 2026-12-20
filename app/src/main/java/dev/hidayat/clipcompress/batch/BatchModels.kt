@@ -1,5 +1,6 @@
 package dev.hidayat.clipcompress.batch
 
+import android.net.Uri
 import dev.hidayat.clipcompress.model.BatchSettings
 import dev.hidayat.clipcompress.model.DestinationFolder
 import dev.hidayat.clipcompress.model.InputFile
@@ -33,7 +34,8 @@ data class BatchItem(
     val progress: Float? = null,
     val message: String? = null,
     val errorDetail: String? = null,
-    val warning: String? = null
+    val warning: String? = null,
+    val outputUri: Uri? = null
 )
 
 data class BatchPlan(

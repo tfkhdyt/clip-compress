@@ -17,6 +17,8 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -49,7 +51,9 @@ import kotlinx.coroutines.delay
 @Composable
 fun BatchProgressScreen(
     state: BatchRunState,
-    onCancel: () -> Unit
+    onCancel: () -> Unit,
+    onOpen: (BatchItem) -> Unit,
+    onShare: (BatchItem) -> Unit
 ) {
     val elapsedMs by produceState(
         initialValue = state.elapsedMs(),
@@ -163,7 +167,11 @@ fun BatchProgressScreen(
                 items = state.items,
                 key = { index, item -> "${item.id}-$index" }
             ) { _, item ->
-                BatchItemCard(item = item)
+                BatchItemCard(
+                    item = item,
+                    onOpen = onOpen,
+                    onShare = onShare
+                )
             }
         }
     }
@@ -173,7 +181,9 @@ fun BatchProgressScreen(
 @Composable
 fun BatchSummaryScreen(
     state: BatchRunState,
-    onNewBatch: () -> Unit
+    onNewBatch: () -> Unit,
+    onOpen: (BatchItem) -> Unit,
+    onShare: (BatchItem) -> Unit
 ) {
     val done = state.items.count { it.status == ItemStatus.DONE }
     val skipped = state.items.count { it.status == ItemStatus.SKIPPED }
@@ -254,7 +264,11 @@ fun BatchSummaryScreen(
                 items = state.items,
                 key = { index, item -> "${item.id}-$index" }
             ) { _, item ->
-                BatchItemCard(item = item)
+                BatchItemCard(
+                    item = item,
+                    onOpen = onOpen,
+                    onShare = onShare
+                )
             }
         }
     }
@@ -333,7 +347,11 @@ private fun WarningCard(text: String) {
 }
 
 @Composable
-private fun BatchItemCard(item: BatchItem) {
+private fun BatchItemCard(
+    item: BatchItem,
+    onOpen: (BatchItem) -> Unit,
+    onShare: (BatchItem) -> Unit
+) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -409,6 +427,40 @@ private fun BatchItemCard(item: BatchItem) {
                         color = MaterialTheme.colorScheme.error,
                         modifier = Modifier.padding(10.dp)
                     )
+                }
+            }
+
+            if (item.status == ItemStatus.DONE && item.outputUri != null) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = { onOpen(item) },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.PlayArrow,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text("Open")
+                    }
+                    OutlinedButton(
+                        onClick = { onShare(item) },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Share,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text("Share")
+                    }
                 }
             }
         }

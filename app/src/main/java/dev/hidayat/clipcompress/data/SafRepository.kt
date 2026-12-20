@@ -8,12 +8,15 @@ import android.net.Uri
 import android.os.Build
 import android.provider.DocumentsContract
 import android.provider.MediaStore
+import dev.hidayat.clipcompress.domain.extensionOf
 import dev.hidayat.clipcompress.domain.isSupportedMediaName
 import dev.hidayat.clipcompress.model.DestinationFolder
 import dev.hidayat.clipcompress.model.InputFile
+import java.io.File
 import java.util.Locale
 
 const val DEFAULT_MEDIASTORE_PATH = "Download/Clip Compress"
+private const val SHARED_CACHE_DIR = "shared_inputs"
 
 data class FolderChild(
     val docId: String,
@@ -156,10 +159,10 @@ object SafRepository {
     }
 
     fun describeInputUri(context: Context, uri: Uri): InputFile? {
-        return try {
-            val resolver = context.contentResolver
-            var displayName: String? = null
-            var sizeBytes: Long? = null
+        val resolver = context.contentResolver
+        var displayName: String? = null
+        var sizeBytes: Long? = null
+        try {
             resolver.query(
                 uri,
                 arrayOf(
@@ -181,20 +184,71 @@ object SafRepository {
                     }
                 }
             }
-            val name = displayName ?: uri.lastPathSegment?.substringAfterLast('/') ?: return null
-            val docId = try {
-                DocumentsContract.getDocumentId(uri)
-            } catch (_: Throwable) {
-                null
-            }
-            InputFile(
-                uri = uri,
-                displayName = name,
-                docId = docId,
-                sizeBytes = sizeBytes
-            )
+        } catch (_: Throwable) {
+            // Some shared content providers do not expose document columns.
+        }
+        val name = displayName
+            ?: uri.lastPathSegment
+                ?.substringAfterLast(':')
+                ?.substringAfterLast('/')
+                ?.takeIf { it.isNotBlank() }
+            ?: return null
+        val docId = try {
+            DocumentsContract.getDocumentId(uri)
         } catch (_: Throwable) {
             null
+        }
+        return InputFile(
+            uri = uri,
+            displayName = name,
+            docId = docId,
+            sizeBytes = sizeBytes
+        )
+    }
+
+    fun cacheSharedInput(context: Context, input: InputFile): InputFile? {
+        if (input.localPath != null) return input
+        val extension = extensionOf(input.displayName).takeIf { ext ->
+            ext.isNotEmpty() && ext.all { char -> char.isLetterOrDigit() }
+        }
+        val folder = File(context.cacheDir, SHARED_CACHE_DIR)
+        if (!folder.exists() && !folder.mkdirs()) return null
+        val file = try {
+            File.createTempFile("shared_", extension?.let { ".$it" }.orEmpty(), folder)
+        } catch (_: Throwable) {
+            return null
+        }
+        return try {
+            val source = context.contentResolver.openInputStream(input.uri)
+                ?: throw java.io.IOException("Could not open shared file.")
+            source.use { inputStream ->
+                file.outputStream().use { outputStream ->
+                    val buffer = ByteArray(256 * 1024)
+                    while (true) {
+                        val read = inputStream.read(buffer)
+                        if (read < 0) break
+                        outputStream.write(buffer, 0, read)
+                    }
+                }
+            }
+            input.copy(
+                uri = Uri.fromFile(file),
+                docId = null,
+                sizeBytes = file.length().takeIf { it > 0L } ?: input.sizeBytes,
+                localPath = file.absolutePath
+            )
+        } catch (_: Throwable) {
+            file.delete()
+            null
+        }
+    }
+
+    fun deleteCachedInput(input: InputFile) {
+        val path = input.localPath ?: return
+        try {
+            File(path).delete()
+        } catch (_: Throwable) {
+            // The cache file may already be deleted.
         }
     }
 

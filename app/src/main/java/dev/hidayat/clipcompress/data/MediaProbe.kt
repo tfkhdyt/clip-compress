@@ -13,7 +13,8 @@ object MediaProbe {
 
     fun probe(context: Context, input: InputFile): MediaInfo {
         return try {
-            val safUrl = FFmpegKitConfig.getSafParameterForRead(context, input.uri)
+            val safUrl = input.localPath
+                ?: FFmpegKitConfig.getSafParameterForRead(context, input.uri)
             if (safUrl.isBlank()) {
                 return MediaInfo(kind = MediaKind.UNKNOWN, sizeBytes = input.sizeBytes)
             }

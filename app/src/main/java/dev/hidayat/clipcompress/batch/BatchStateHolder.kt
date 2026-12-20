@@ -21,7 +21,8 @@ object BatchStateHolder {
                     progress = 0f,
                     message = null,
                     errorDetail = null,
-                    warning = null
+                    warning = null,
+                    outputUri = null
                 )
             },
             destinationLabel = destinationLabel(plan.destination),

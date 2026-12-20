@@ -182,6 +182,10 @@ object BatchRunner {
                     )
                 }
             }
+        } finally {
+            plan.items.forEach { item ->
+                SafRepository.deleteCachedInput(item.input)
+            }
         }
     }
 
@@ -225,11 +229,18 @@ object BatchRunner {
             }
 
             BatchStateHolder.updateItem(index) {
-                it.copy(status = ItemStatus.RUNNING, progress = 0f, message = null, errorDetail = null)
+                it.copy(
+                    status = ItemStatus.RUNNING,
+                    progress = 0f,
+                    message = null,
+                    errorDetail = null,
+                    outputUri = null
+                )
             }
 
             val inputUrl = withContext(Dispatchers.IO) {
-                FFmpegKitConfig.getSafParameterForRead(context, item.input.uri)
+                item.input.localPath
+                    ?: FFmpegKitConfig.getSafParameterForRead(context, item.input.uri)
             }
             if (inputUrl.isBlank()) {
                 throw IOException("Could not open input file.")
@@ -327,7 +338,12 @@ object BatchRunner {
             SafRepository.finalizeOutputDocument(context, outputDocument)
             succeeded = true
             BatchStateHolder.updateItem(index) {
-                it.copy(status = ItemStatus.DONE, progress = 1f, message = "Done")
+                it.copy(
+                    status = ItemStatus.DONE,
+                    progress = 1f,
+                    message = "Done",
+                    outputUri = outputDocument
+                )
             }
         } catch (cancelled: CancellationException) {
             withContext(NonCancellable) {

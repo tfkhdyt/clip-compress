@@ -5,7 +5,7 @@ An Android app that compresses local video and audio files into upload-ready fil
 ## Language
 
 **Input file**:
-A local media file chosen by the user, either through multi-select or as a direct child of a picked input folder.
+A local media file chosen by the user, either through multi-select, as a direct child of a picked input folder, or by sharing from another app.
 _Avoid_: Source, item, asset
 
 **Input folder**:
